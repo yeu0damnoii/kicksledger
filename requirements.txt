@@ -1,0 +1,7 @@
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+psycopg[binary]==3.3.10
+sqlglot==30.38.0
+pytest==9.2.0
+httpx==0.29.0
+Faker==40.69.0

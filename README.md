@@ -1,0 +1,29 @@
+# KicksLedger
+
+A web app for a basketball sneaker resale shop. Track stock, record sales, see profit on a dashboard, and ask questions about the numbers in plain English or Vietnamese.
+
+## Run locally (macOS)
+
+Needs [Homebrew](https://brew.sh) and Python 3.
+
+Start PostgreSQL 17 and create the database:
+
+```bash
+brew install postgresql@17
+brew services start postgresql@17
+echo 'export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"' >> ~/.zprofile
+source ~/.zprofile
+createdb kicksledger
+```
+
+Create a virtual environment and install the packages:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## License
+
+[MIT](LICENSE)
