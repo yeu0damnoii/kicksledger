@@ -18,8 +18,9 @@ from faker import Faker
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "dbname=kicksledger")
 
-N_PAIRS = 300
-N_SALES = 200
+# Override for load tests, e.g. SEED_PAIRS=15000 SEED_SALES=10000
+N_PAIRS = int(os.environ.get("SEED_PAIRS", 300))
+N_SALES = int(os.environ.get("SEED_SALES", 200))
 N_RETURNED = 6
 SEED = 42
 

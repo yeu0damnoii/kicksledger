@@ -38,6 +38,12 @@ Run the dashboard queries (profit by month and brand, best sellers, stale stock,
 psql -d kicksledger -f db/queries.sql
 ```
 
+Run the tests (they build their own `kicksledger_test` database):
+
+```bash
+pytest
+```
+
 ## License
 
 [MIT](LICENSE)
