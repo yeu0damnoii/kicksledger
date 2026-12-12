@@ -24,6 +24,14 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Build the database from scratch (drop, create, schema, demo data):
+
+```bash
+./scripts/reset_db.sh
+```
+
+The demo data is fake, made with Faker and a fixed random seed. It holds no real customer data.
+
 ## License
 
 [MIT](LICENSE)
