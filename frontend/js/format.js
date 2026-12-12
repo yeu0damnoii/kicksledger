@@ -1,7 +1,7 @@
 // Formatting helpers shared by every page.
 
-// Demo data is priced in US dollars
-const moneyFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+// Prices are in Vietnamese dong: "4.850.000 ₫"
+const moneyFormat = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 
 export function money(value) {
   return value === null || value === undefined || value === "" ? "—" : moneyFormat.format(Number(value));
@@ -56,7 +56,7 @@ export function sizeTag(us, large = false) {
   return tag;
 }
 
-// Money with an explicit sign, for profit: "+$31.80" / "−$12.00"
+// Money with an explicit sign, for profit: "+1.315.000 ₫" / "−120.000 ₫"
 export function signedMoney(value) {
   const n = Number(value);
   return (n < 0 ? "−" : "+") + moneyFormat.format(Math.abs(n));
@@ -70,5 +70,6 @@ export function daysSince(iso) {
   return Math.round((Date.UTC(ty, tm - 1, td) - then) / 86400000);
 }
 
-// Work in whole cents so 0.1 + 0.2 style float errors never show up in money
+// Work in whole hundredths so 0.1 + 0.2 style float errors never reach money,
+// even though dong prices normally have no decimals
 export const cents = (value) => Math.round(Number(value || 0) * 100);

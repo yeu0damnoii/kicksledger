@@ -27,52 +27,52 @@ SEED = 42
 TODAY = date.today()
 FIRST_PURCHASE = TODAY - timedelta(days=365)
 
-# brand -> list of (model name, colorway, typical resale price in USD)
+# brand -> list of (model name, colorway, typical resale price in VND)
 CATALOG = {
     "Nike": [
-        ("Kobe 6 Protro", "Grinch", 420),
-        ("Kobe 6 Protro", "Mambacita", 380),
-        ("Kobe 8 Protro", "Halo", 260),
-        ("LeBron 21", "Akoya", 170),
-        ("LeBron 21", "Dragon Pearl", 160),
-        ("KD 17", "Sunrise", 140),
-        ("Sabrina 2", "Conductor", 130),
-        ("G.T. Cut 3", "Black Wolf Grey", 180),
-        ("Ja 1", "Day One", 120),
+        ("Kobe 6 Protro", "Grinch", 10_500_000),
+        ("Kobe 6 Protro", "Mambacita", 9_500_000),
+        ("Kobe 8 Protro", "Halo", 6_500_000),
+        ("LeBron 21", "Akoya", 4_250_000),
+        ("LeBron 21", "Dragon Pearl", 4_000_000),
+        ("KD 17", "Sunrise", 3_500_000),
+        ("Sabrina 2", "Conductor", 3_250_000),
+        ("G.T. Cut 3", "Black Wolf Grey", 4_500_000),
+        ("Ja 1", "Day One", 3_000_000),
     ],
     "Jordan": [
-        ("Air Jordan 1 Retro High OG", "Chicago Lost and Found", 330),
-        ("Air Jordan 4 Retro", "Bred Reimagined", 260),
-        ("Air Jordan 11 Retro", "Gratitude", 280),
-        ("Air Jordan 12 Retro", "Flu Game", 240),
-        ("Luka 3", "Motorsport", 130),
-        ("Tatum 2", "Vortex", 125),
-        ("Zion 3", "Gen Zion", 115),
+        ("Air Jordan 1 Retro High OG", "Chicago Lost and Found", 8_250_000),
+        ("Air Jordan 4 Retro", "Bred Reimagined", 6_500_000),
+        ("Air Jordan 11 Retro", "Gratitude", 7_000_000),
+        ("Air Jordan 12 Retro", "Flu Game", 6_000_000),
+        ("Luka 3", "Motorsport", 3_250_000),
+        ("Tatum 2", "Vortex", 3_125_000),
+        ("Zion 3", "Gen Zion", 2_875_000),
     ],
     "Adidas": [
-        ("AE 1", "Velocity Blue", 150),
-        ("AE 1", "With Love", 170),
-        ("Dame 9", "Bloodline", 100),
-        ("Harden Vol. 8", "Core Black", 110),
+        ("AE 1", "Velocity Blue", 3_750_000),
+        ("AE 1", "With Love", 4_250_000),
+        ("Dame 9", "Bloodline", 2_500_000),
+        ("Harden Vol. 8", "Core Black", 2_750_000),
     ],
     "Puma": [
-        ("MB.03", "Toxic", 140),
-        ("MB.03", "Lamelo Lo Spark", 125),
-        ("Scoot Zeros", "Grey Frost", 95),
+        ("MB.03", "Toxic", 3_500_000),
+        ("MB.03", "Lamelo Lo Spark", 3_125_000),
+        ("Scoot Zeros", "Grey Frost", 2_375_000),
     ],
     "New Balance": [
-        ("Two WXY v4", "Black White", 110),
-        ("Kawhi IV", "Cherry Blossom", 135),
+        ("Two WXY v4", "Black White", 2_750_000),
+        ("Kawhi IV", "Cherry Blossom", 3_375_000),
     ],
     "Under Armour": [
-        ("Curry 11", "Bruce Lee", 190),
-        ("Curry 11", "Dub Nation", 150),
+        ("Curry 11", "Bruce Lee", 4_750_000),
+        ("Curry 11", "Dub Nation", 3_750_000),
     ],
     "Li-Ning": [
-        ("Way of Wade 10", "Lunar New Year", 220),
+        ("Way of Wade 10", "Lunar New Year", 5_500_000),
     ],
     "Anta": [
-        ("KAI 1", "Bloodline", 130),
+        ("KAI 1", "Bloodline", 3_250_000),
     ],
 }
 
@@ -88,14 +88,13 @@ SKU_PREFIX = {
     "Anta": "AN",
 }
 
-# channel -> (fee rate, charges shipping)
+# channel -> (fee rate, shop pays shipping). Made-up demo rates, not any platform's real fees.
 CHANNELS = {
-    "StockX": (Decimal("0.09"), True),
-    "GOAT": (Decimal("0.095"), True),
-    "eBay": (Decimal("0.08"), True),
-    "Facebook Marketplace": (Decimal("0.05"), True),
-    "Instagram DM": (Decimal("0"), True),
-    "In-store": (Decimal("0"), False),
+    "Facebook": (Decimal("0"), True),
+    "Shopee": (Decimal("0.09"), True),
+    "TikTok Shop": (Decimal("0.08"), True),
+    "Instagram": (Decimal("0"), True),
+    "Bán trực tiếp": (Decimal("0"), False),
 }
 
 # condition -> (weight, multiplier on resale price)
@@ -111,12 +110,13 @@ SOURCES = ["retail drop", "private seller", "consignment", "online auction", "tr
 SIZES = [Decimal(s) / 2 for s in range(14, 31)]
 SIZE_WEIGHTS = [max(1, 10 - abs(s - 21)) for s in range(14, 31)]
 
-CENT = Decimal("0.01")
+# Vietnamese prices are quoted in whole thousands of dong
+THOUSAND = Decimal("1000")
 
 
 def money(value):
-    """Round a Decimal to cents, the way a cash register does."""
-    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+    """Round a Decimal amount of dong to the nearest 1,000."""
+    return (value / THOUSAND).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * THOUSAND
 
 
 def insert_returning_id(cur, sql, params):
@@ -223,7 +223,7 @@ def seed_sales(cur, sold_pairs, channels):
             sale_price = money(market_value * Decimal(random.uniform(0.90, 1.15)))
 
         fee = money(sale_price * fee_rate)
-        shipping = money(Decimal(random.uniform(8, 18))) if ships else Decimal("0.00")
+        shipping = money(Decimal(random.uniform(20_000, 45_000))) if ships else Decimal("0")
 
         days_held = (TODAY - purchased_at).days
         sold_at = purchased_at + timedelta(days=random.randint(1, min(days_held, 120)))

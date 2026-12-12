@@ -18,6 +18,7 @@
     <nav class="tabs" aria-label="Trang">
       <a href="/" aria-current="page">Kho hàng</a>
       <a href="/sell.html">Ghi đơn bán</a>
+      <a href="/dashboard.html">Dashboard</a>
     </nav>
   </header>
 
@@ -40,6 +41,7 @@
       </div>
       <input class="search" id="search" type="search" placeholder="Tìm mẫu, hãng, SKU…" aria-label="Tìm mẫu, hãng hoặc SKU" maxlength="100">
     </div>
+    <p class="notice notice-filter" id="age-filter" hidden></p>
     <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
 
     <div class="table-wrap">
@@ -89,8 +91,8 @@
           </select>
         </div>
         <div class="field" data-field="purchase_price">
-          <label for="f-price">Giá nhập (USD)</label>
-          <input id="f-price" name="purchase_price" class="data" type="number" min="0" step="0.01" inputmode="decimal" required>
+          <label for="f-price">Giá nhập (₫)</label>
+          <input id="f-price" name="purchase_price" class="data" type="number" min="0" step="1000" inputmode="numeric" required>
         </div>
         <div class="field" data-field="purchased_at">
           <label for="f-date">Ngày nhập</label>

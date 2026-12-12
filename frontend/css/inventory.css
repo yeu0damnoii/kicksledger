@@ -65,6 +65,8 @@ dialog h2 { margin-bottom: var(--space-4); }
   border-left: 3px solid var(--status-sold); background: var(--surface); font-size: var(--text-sm);
 }
 .notice-error { border-left-color: var(--loss); color: var(--loss); }
+.notice-filter { border-left-color: var(--court); }
+.notice-filter a { color: var(--court-ink); font-weight: var(--weight-medium); }
 .sample-note { margin-top: var(--space-3); }
 
 /* ---- Sell page (layout from the design mockup) ---- */

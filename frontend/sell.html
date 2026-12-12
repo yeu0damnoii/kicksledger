@@ -18,6 +18,7 @@
     <nav class="tabs" aria-label="Trang">
       <a href="/">Kho hàng</a>
       <a href="/sell.html" aria-current="page">Ghi đơn bán</a>
+      <a href="/dashboard.html">Dashboard</a>
     </nav>
   </header>
 
@@ -47,20 +48,20 @@
       <form class="panel" id="sale-form" novalidate>
         <div class="grid-2">
           <div class="field" data-field="sale_price">
-            <label for="s-price">Giá bán (USD)</label>
-            <input id="s-price" name="sale_price" class="data" type="number" min="0" step="0.01" inputmode="decimal" required>
+            <label for="s-price">Giá bán (₫)</label>
+            <input id="s-price" name="sale_price" class="data" type="number" min="0" step="1000" inputmode="numeric" required>
           </div>
           <div class="field" data-field="channel_id">
             <label for="s-channel">Kênh bán</label>
             <select id="s-channel" name="channel_id" required></select>
           </div>
           <div class="field" data-field="fee">
-            <label for="s-fee">Phí sàn (USD)</label>
-            <input id="s-fee" name="fee" class="data" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+            <label for="s-fee">Phí sàn (₫)</label>
+            <input id="s-fee" name="fee" class="data" type="number" min="0" step="1000" inputmode="numeric" value="0">
           </div>
           <div class="field" data-field="shipping">
-            <label for="s-ship">Phí ship shop trả (USD)</label>
-            <input id="s-ship" name="shipping" class="data" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+            <label for="s-ship">Phí ship shop trả (₫)</label>
+            <input id="s-ship" name="shipping" class="data" type="number" min="0" step="1000" inputmode="numeric" value="0">
           </div>
           <div class="field" data-field="sold_at">
             <label for="s-date">Ngày bán</label>

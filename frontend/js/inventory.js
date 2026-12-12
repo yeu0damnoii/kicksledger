@@ -24,6 +24,7 @@ const EMPTY_TEXT = {
 const state = {
   status: "",
   query: "",
+  olderThan: null, // days; set from the dashboard link /?older_than=90
   offset: 0,
   pairs: new Map(), // pair_id -> pair, for the rows on screen
   models: [],
@@ -53,6 +54,7 @@ async function loadPairs({ append = false } = {}) {
   const params = new URLSearchParams({ limit: PAGE_SIZE, offset: state.offset });
   if (state.status) params.set("status", state.status);
   if (state.query) params.set("q", state.query);
+  if (state.olderThan !== null) params.set("older_than", state.olderThan);
   const pairs = await api("GET", `/pairs?${params}`);
 
   const tbody = $("#pairs");
@@ -68,7 +70,9 @@ async function loadPairs({ append = false } = {}) {
 
   const empty = $("#empty");
   empty.hidden = state.pairs.size > 0;
-  empty.textContent = state.query
+  empty.textContent = state.olderThan !== null
+    ? `Không có đôi nào nằm kho quá ${state.olderThan} ngày.`
+    : state.query
     ? `Không có đôi nào khớp “${state.query}”. Thử tên mẫu ngắn hơn hoặc mã SKU.`
     : EMPTY_TEXT[state.status];
   $("#load-more").hidden = pairs.length < PAGE_SIZE;
@@ -269,6 +273,16 @@ function setFilter(status) {
   loadPairs().catch(showLoadError);
 }
 
+// Banner for the filter that comes from the dashboard's oldest-stock bar
+function showAgeFilter() {
+  const banner = $("#age-filter");
+  const clear = document.createElement("a");
+  clear.href = "/";
+  clear.textContent = "Bỏ lọc";
+  banner.replaceChildren(`Đang xem các đôi chưa bán, nằm kho quá ${state.olderThan} ngày. `, clear);
+  banner.hidden = false;
+}
+
 function showLoadError(error) {
   $("#summary").textContent = `Không tải được dữ liệu: ${error.message}. Kiểm tra API và database đang chạy.`;
 }
@@ -299,6 +313,12 @@ async function init() {
   $("#f-size").addEventListener("input", updateSizeHint);
   for (const button of document.querySelectorAll("[data-close]")) {
     button.addEventListener("click", () => button.closest("dialog").close());
+  }
+
+  const olderThan = new URLSearchParams(location.search).get("older_than");
+  if (olderThan !== null && /^\d+$/.test(olderThan)) {
+    state.olderThan = Number(olderThan);
+    showAgeFilter();
   }
 
   try {

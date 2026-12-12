@@ -1,0 +1,17 @@
+/* Dashboard layout, from the design mockup. Requires tokens.css and app.css. */
+
+.dash-row { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4); margin-top: var(--space-4); }
+.chart-box { position: relative; height: 260px; }
+.chart-box.tall { height: 300px; }
+.chart-table { max-height: 300px; overflow-y: auto; }
+.table-wrap.narrow.chart-table table { min-width: 0; }
+.linkish {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: var(--text-sm); color: var(--ink-2); text-decoration: underline;
+}
+.figures .delta.down { color: var(--loss); }
+.panel .caption a { color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .dash-row { grid-template-columns: minmax(0, 1fr); }
+}

@@ -39,6 +39,9 @@ def fetch_pair(conn: psycopg.Connection, pair_id: int) -> dict:
 def list_pairs(
     status: Status | None = None,
     q: str | None = Query(default=None, max_length=100, description="Part of a model, brand or SKU"),
+    older_than: int | None = Query(
+        default=None, ge=0, description="Only unsold pairs bought more than this many days ago"
+    ),
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
     conn: psycopg.Connection = Depends(get_conn),
@@ -49,6 +52,9 @@ def list_pairs(
         PAIR_SELECT
         + """
         WHERE (%(status)s::text IS NULL OR p.status = %(status)s)
+          AND (%(older_than)s::int IS NULL
+               OR (p.status IN ('in_stock', 'listed')
+                   AND p.purchased_at < CURRENT_DATE - %(older_than)s::int))
           AND (%(q)s::text IS NULL
                OR concat_ws(' ', b.name, m.name, m.colorway, m.sku) ILIKE %(pattern)s)
         ORDER BY p.pair_id DESC
@@ -57,6 +63,7 @@ def list_pairs(
         {
             "status": status,
             "q": q,
+            "older_than": older_than,
             "pattern": contains_pattern(q or ""),
             "limit": limit,
             "offset": offset,

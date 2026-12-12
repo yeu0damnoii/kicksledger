@@ -6,8 +6,8 @@ import { ApiError } from "./api.js";
 // Pydantic error types -> plain Vietnamese. Anything not listed shows the API's own text.
 const MESSAGES = {
   missing: "Bắt buộc nhập.",
-  decimal_parsing: "Nhập một con số, ví dụ 142.50.",
-  decimal_type: "Nhập một con số, ví dụ 142.50.",
+  decimal_parsing: "Nhập một con số, ví dụ 4850000.",
+  decimal_type: "Nhập một con số, ví dụ 4850000.",
   decimal_max_places: "Tối đa 2 chữ số sau dấu chấm.",
   decimal_max_digits: "Số quá lớn.",
   greater_than_equal: "Không được là số âm.",

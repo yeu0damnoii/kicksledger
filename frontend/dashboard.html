@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · KicksLedger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/inventory.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE" crossorigin="anonymous"></script>
+  <script src="/js/chart-theme.js"></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">KICKSLEDGER</span>
+    <nav class="tabs" aria-label="Trang">
+      <a href="/">Kho hàng</a>
+      <a href="/sell.html">Ghi đơn bán</a>
+      <a href="/dashboard.html" aria-current="page">Dashboard</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1 id="headline">Dashboard</h1>
+        <p id="as-of">Đang tải…</p>
+      </div>
+      <div class="segmented" id="period" role="group" aria-label="Khoảng thời gian">
+        <button type="button" data-months="3" aria-pressed="false">3 tháng</button>
+        <button type="button" data-months="12" aria-pressed="true">12 tháng</button>
+        <button type="button" data-months="0" aria-pressed="false">Tất cả</button>
+      </div>
+    </div>
+
+    <p class="notice notice-error" id="load-error" role="alert" hidden></p>
+
+    <div class="figures" id="figures">
+      <div class="hero"><span class="label" id="fig-month-label">Lãi tháng này</span><b id="fig-profit">—</b><span class="delta" id="fig-delta"></span></div>
+      <div class="small"><span class="label">Doanh thu</span><b id="fig-revenue">—</b></div>
+      <div class="small"><span class="label">Biên lãi</span><b id="fig-margin">—</b></div>
+      <div class="small"><span class="label">Đôi đã bán</span><b id="fig-sold">—</b></div>
+      <div class="small"><span class="label">Tồn trên 90 ngày</span><b id="fig-stale">—</b></div>
+    </div>
+
+    <section class="panel" data-chart="month">
+      <div class="panel-title"><h2 id="t-month">Lãi theo tháng</h2><button class="linkish" type="button" data-toggle>Xem bảng</button></div>
+      <div class="chart-box tall"><canvas id="ch-month" role="img"></canvas></div>
+      <div class="table-wrap narrow chart-table" hidden></div>
+    </section>
+
+    <div class="dash-row">
+      <section class="panel" data-chart="brand">
+        <div class="panel-title"><h2 id="t-brand">Lãi theo hãng</h2><button class="linkish" type="button" data-toggle>Xem bảng</button></div>
+        <div class="chart-box"><canvas id="ch-brand" role="img"></canvas></div>
+        <div class="table-wrap narrow chart-table" hidden></div>
+      </section>
+      <section class="panel" data-chart="age">
+        <div class="panel-title"><h2 id="t-age">Tuổi hàng tồn</h2><button class="linkish" type="button" data-toggle>Xem bảng</button></div>
+        <div class="chart-box"><canvas id="ch-age" role="img"></canvas></div>
+        <div class="table-wrap narrow chart-table" hidden></div>
+        <p class="caption"><a href="/?older_than=90">Bấm cột “Trên 90”</a> để mở kho đã lọc sẵn.</p>
+      </section>
+    </div>
+    <p class="caption sample-note">Dữ liệu mẫu, không phải sổ thật của shop.</p>
+  </main>
+</body>
+</html>

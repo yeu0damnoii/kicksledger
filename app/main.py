@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.db import make_pool
 from app.errors import register_error_handlers
-from app.routers import catalog, pairs, sales
+from app.routers import catalog, dashboard, pairs, sales
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -35,6 +35,7 @@ def create_app(database_url: str) -> FastAPI:
     app.include_router(pairs.router)
     app.include_router(sales.router)
     app.include_router(catalog.router)
+    app.include_router(dashboard.router)
 
     @app.get("/health", tags=["health"])
     def health():
