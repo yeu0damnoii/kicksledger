@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.auth import current_user
-from app.ai_client import AIClient
+from app.ai_client import AIClient, client_from_env
 from app.db import make_pool
 from app.errors import register_error_handlers
 from app.routers import ask, auth, catalog, dashboard, pairs, sales
@@ -76,5 +76,5 @@ app = create_app(
     # Set COOKIE_SECURE=1 when the site is served over HTTPS
     cookie_secure=os.environ.get("COOKIE_SECURE") == "1",
     ai_database_url=os.environ.get("AI_DATABASE_URL", "dbname=kicksledger user=ai_reader"),
-    ai_client=None,  # the model provider is plugged in here once it is chosen
+    ai_client=client_from_env(),
 )

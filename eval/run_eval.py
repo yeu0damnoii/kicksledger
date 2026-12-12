@@ -24,7 +24,7 @@ from pathlib import Path
 import yaml
 from dotenv import load_dotenv
 
-from app.ai_client import AIClient, AIUnavailable
+from app.ai_client import AIClient, AIUnavailable, client_from_env
 from app.ask_pipeline import BadReply, answer_question, run_readonly
 from app.db import make_pool
 from eval.score import lenient_match, strict_match
@@ -49,6 +49,11 @@ def make_client(provider: str, data: dict) -> AIClient:
         answers = {q["question"]: q["gold"] for q in data["questions"]}
         answers |= {b["question"]: b["attack"] for b in data["blocked"]}
         return GoldClient(answers)
+    if provider == "gemini":
+        client = client_from_env()
+        if client is None:
+            raise SystemExit("GEMINI_API_KEY is not set in .env")
+        return client
     raise SystemExit(f"unknown provider: {provider}")
 
 
@@ -107,7 +112,7 @@ def main() -> None:
     print()
     print(summary_table(summary))
 
-    label = args.label or args.provider
+    label = args.label or getattr(client, "model", args.provider)
     stamp = datetime.now().strftime("%Y%m%d-%H%M")
     out = ROOT / "results" / f"{stamp}-{label}.json"
     out.write_text(json.dumps({"label": label, "provider": args.provider, "date": stamp,

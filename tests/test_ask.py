@@ -214,3 +214,36 @@ def test_log_blocked_flag_matches_layer(admin):
         admin.execute(
             "INSERT INTO ai_query_log (question, blocked, blocked_by) VALUES ('x', false, 'guard')"
         )
+
+
+def test_gemini_client_sends_key_in_header_and_retries_503(monkeypatch):
+    import httpx
+
+    from app import ai_client
+
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if len(seen) == 1:
+            return httpx.Response(503)
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
+
+    monkeypatch.setattr(ai_client.time, "sleep", lambda s: None)
+    client = ai_client.GeminiClient("secret-key", "some-model")
+    client._http = httpx.Client(transport=httpx.MockTransport(handler),
+                                headers={"x-goog-api-key": "secret-key"})
+    assert client.complete("sys", "user") == "{}"
+    assert len(seen) == 2
+    assert "secret-key" not in str(seen[0].url)
+    assert seen[0].headers["x-goog-api-key"] == "secret-key"
+
+
+def test_client_from_env(monkeypatch):
+    from app import ai_client
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert ai_client.client_from_env() is None
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("AI_MODEL", "")
+    assert ai_client.client_from_env().model == ai_client.DEFAULT_GEMINI_MODEL

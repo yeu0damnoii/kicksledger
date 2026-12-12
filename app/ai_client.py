@@ -6,8 +6,12 @@ touching the route, and tests can use a fake model that never goes online.
 """
 
 import json
+import os
+import time
 from dataclasses import dataclass
 from typing import Protocol
+
+import httpx
 
 
 class AIClient(Protocol):
@@ -60,3 +64,71 @@ class FakeClient:
         if not self.replies:
             raise AIUnavailable("fake client has no replies left")
         return self.replies.pop(0)
+
+
+# The reply must be this JSON object; Gemini can enforce it with a schema
+DRAFT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "sql": {"type": ["string", "null"]},
+        "explanation": {"type": "string"},
+    },
+    "required": ["sql", "explanation"],
+}
+
+
+class GeminiClient:
+    """Google Gemini over its REST API (generateContent).
+
+    Only the question, the prompt and the view descriptions are sent, never
+    rows from the database: on the free tier Google may use what is sent.
+    """
+
+    URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+    def __init__(self, api_key: str, model: str, timeout: float = 30.0):
+        self.model = model
+        self._http = httpx.Client(
+            timeout=timeout,
+            # Key in a header, not in the URL, so it never lands in a log line
+            headers={"x-goog-api-key": api_key},
+        )
+
+    def complete(self, system: str, user: str) -> str:
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "generationConfig": {
+                "temperature": 0,
+                "responseMimeType": "application/json",
+                "responseJsonSchema": DRAFT_SCHEMA,
+            },
+        }
+        # Google answers 503 now and then when a model is busy: wait and retry twice
+        for attempt in range(3):
+            try:
+                response = self._http.post(self.URL.format(model=self.model), json=body)
+            except httpx.HTTPError as error:
+                raise AIUnavailable(f"network error: {type(error).__name__}") from error
+            if response.status_code != 503 or attempt == 2:
+                break
+            time.sleep(2 * (attempt + 1))
+        if response.status_code != 200:
+            # 429 = free-tier quota used up, 5xx = Google side; neither is our bug
+            raise AIUnavailable(f"Gemini answered HTTP {response.status_code}")
+        try:
+            parts = response.json()["candidates"][0]["content"]["parts"]
+        except (KeyError, IndexError, ValueError) as error:
+            raise AIUnavailable("Gemini sent no answer (blocked or empty)") from error
+        return "".join(part.get("text", "") for part in parts)
+
+
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+
+def client_from_env() -> AIClient | None:
+    """The model client set up in .env, or None when no key is set."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        return None
+    return GeminiClient(key, os.environ.get("AI_MODEL") or DEFAULT_GEMINI_MODEL)
