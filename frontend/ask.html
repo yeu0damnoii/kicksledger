@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hỏi shop · KicksLedger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <link rel="stylesheet" href="/css/ask.css">
+  <script type="module" src="/js/ask.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">KICKSLEDGER</span>
+    <nav class="tabs" aria-label="Trang">
+      <a href="/">Kho hàng</a>
+      <a href="/sell.html">Ghi đơn bán</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/ask.html" aria-current="page">Hỏi shop</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Hỏi shop của bạn</h1>
+        <p>Câu hỏi được chuyển thành SQL, kiểm tra, rồi chạy bằng tài khoản chỉ đọc.</p>
+      </div>
+    </div>
+
+    <form class="ask" id="ask-form">
+      <input id="question" name="question" aria-label="Câu hỏi" autocomplete="off"
+             minlength="3" maxlength="300" required
+             placeholder="Ví dụ: tháng trước lãi bao nhiêu?">
+      <button class="btn btn-primary" type="submit" id="ask-button">Hỏi</button>
+    </form>
+    <div class="examples" id="examples">
+      <button type="button">Đôi nào tồn lâu nhất?</button>
+      <button type="button">Lãi trung bình mỗi đôi theo kênh bán</button>
+      <button type="button">Size nào bán nhanh nhất?</button>
+      <button type="button">So sánh lãi tháng này với tháng trước</button>
+    </div>
+
+    <div class="answer" id="answer" aria-live="polite" hidden>
+      <section>
+        <h3>Trả lời</h3>
+        <p class="lead" id="explanation"></p>
+      </section>
+      <section class="blocked" id="blocked" hidden>
+        <p id="blocked-text"></p>
+      </section>
+      <section id="result" hidden>
+        <h3 id="result-title">Kết quả</h3>
+        <div class="table-wrap narrow">
+          <table>
+            <thead><tr id="result-head"></tr></thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="sql-box" hidden>
+        <h3 id="sql-title">SQL đã chạy</h3>
+        <pre id="sql"></pre>
+        <p class="runmeta" id="runmeta"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -85,7 +85,8 @@ def check_sql(sql: str) -> GuardResult:
             full = f"{table.db}.{table.name}" if table.db else table.name
             return _blocked(f"table {full} is not allowed; use {', '.join(sorted(ALLOWED_VIEWS))}")
 
-    return GuardResult(ok=True, sql=_with_limit(tree).sql(dialect="postgres"))
+    # pretty=True: one clause per line, so the SQL shown to the user is readable
+    return GuardResult(ok=True, sql=_with_limit(tree).sql(dialect="postgres", pretty=True))
 
 
 def _with_limit(tree: exp.Expression) -> exp.Expression:
