@@ -65,3 +65,15 @@ def new_pair(admin):
         """
     ).fetchone()
     return row[0]
+
+
+@pytest.fixture
+def client(test_db):
+    """HTTP client for the API, connected to the test database as app_rw."""
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    app = create_app(make_conninfo(test_db, user="app_rw"))
+    with TestClient(app) as test_client:
+        yield test_client

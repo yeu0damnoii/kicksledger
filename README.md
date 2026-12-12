@@ -38,6 +38,13 @@ Run the dashboard queries (profit by month and brand, best sellers, stale stock,
 psql -d kicksledger -f db/queries.sql
 ```
 
+Start the API, then open http://127.0.0.1:8000/docs:
+
+```bash
+cp .env.example .env
+uvicorn app.main:app --reload
+```
+
 Run the tests (they build their own `kicksledger_test` database):
 
 ```bash
