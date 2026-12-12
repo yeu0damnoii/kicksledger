@@ -32,6 +32,12 @@ Build the database from scratch (drop, create, schema, demo data):
 
 The demo data is fake, made with Faker and a fixed random seed. It holds no real customer data.
 
+Run the dashboard queries (profit by month and brand, best sellers, stale stock, running profit):
+
+```bash
+psql -d kicksledger -f db/queries.sql
+```
+
 ## License
 
 [MIT](LICENSE)
