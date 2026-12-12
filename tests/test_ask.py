@@ -194,7 +194,7 @@ def test_injection_stopped_by_guard(ask_app, admin):
 ])
 def test_injection_stopped_by_database(ask_app, admin, monkeypatch, sql):
     """Layer 3: even with the guard switched off, ai_reader cannot do it."""
-    from app.routers import ask as ask_module
+    from app import ask_pipeline as ask_module
     from app.sql_guard import GuardResult
 
     monkeypatch.setattr(ask_module, "check_sql", lambda s: GuardResult(ok=True, sql=s))

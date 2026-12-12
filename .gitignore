@@ -224,3 +224,6 @@ __marimo__/
 
 # macOS folder settings
 .DS_Store
+
+# Self-test runs of the evaluation (gold answers) are not worth keeping
+eval/results/*-gold.json
