@@ -13,11 +13,11 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 
-def make_pool(conninfo: str) -> ConnectionPool:
+def make_pool(conninfo: str, max_size: int = 5) -> ConnectionPool:
     return ConnectionPool(
         conninfo,
         min_size=1,
-        max_size=5,
+        max_size=max_size,
         kwargs={"row_factory": dict_row},
         open=False,
     )
