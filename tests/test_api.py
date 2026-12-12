@@ -180,3 +180,55 @@ def test_sql_in_a_value_is_stored_as_plain_text(client):
     assert pair["source"] == evil
     assert client.get("/pairs", params={"limit": 1}).status_code == 200
     assert sell(client, pair["pair_id"]).status_code == 201
+
+
+# Catalog and counts ----------------------------------------------------------
+
+
+def test_list_models(client):
+    models = client.get("/models").json()
+    assert len(models) == 29
+    assert {"model_id", "brand", "name", "colorway", "sku"} == models[0].keys()
+
+
+def test_list_channels(client):
+    names = [c["name"] for c in client.get("/channels").json()]
+    assert "StockX" in names
+
+
+def test_summary_counts_match_the_list(client):
+    summary = client.get("/pairs/summary").json()
+    counts = summary["counts"]
+    assert set(counts) == {"in_stock", "listed", "sold", "returned"}
+    returned = client.get("/pairs", params={"status": "returned", "limit": 500}).json()
+    assert counts["returned"] == len(returned)
+    assert float(summary["stock_value"]) > 0
+
+
+def test_search_by_model_name_or_sku(client):
+    pairs = client.get("/pairs", params={"q": "kobe", "limit": 500}).json()
+    assert pairs
+    assert all("Kobe" in p["model"] for p in pairs)
+    sku = pairs[0]["sku"]
+    by_sku = client.get("/pairs", params={"q": sku.lower(), "limit": 500}).json()
+    assert {p["sku"] for p in by_sku} == {sku}
+
+
+def test_search_wildcards_are_literal(client):
+    assert client.get("/pairs", params={"q": "%"}).json() == []
+    assert client.get("/pairs", params={"q": "_"}).json() == []
+
+
+# Front end -------------------------------------------------------------------
+
+
+def test_inventory_page_is_served(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Kho hàng" in response.text
+    assert client.get("/js/inventory.js").status_code == 200
+
+
+def test_api_routes_still_win_over_static_files(client):
+    assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/docs").status_code == 200

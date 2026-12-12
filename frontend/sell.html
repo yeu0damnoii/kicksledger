@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghi đơn bán · KicksLedger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/inventory.css">
+  <script type="module" src="/js/sell.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">KICKSLEDGER</span>
+    <nav class="tabs" aria-label="Trang">
+      <a href="/">Kho hàng</a>
+      <a href="/sell.html" aria-current="page">Ghi đơn bán</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Ghi đơn bán</h1>
+        <p>Lưu đơn và chuyển đôi giày sang “Đã bán” trong cùng một lần.</p>
+      </div>
+    </div>
+
+    <!-- Shown when no pair is chosen yet -->
+    <form class="panel pick" id="pick-form" hidden>
+      <div class="field">
+        <label for="pick-id">Mã đôi giày</label>
+        <input id="pick-id" name="pair" class="data" type="number" min="1" required>
+        <span class="hint">Số # của đôi trong bảng kho. Hoặc bấm “Bán” ở dòng của đôi đó.</span>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Mở đôi này</button>
+      </div>
+    </form>
+
+    <p class="notice notice-error" id="load-error" role="alert" hidden></p>
+
+    <div class="sell" id="sell" hidden>
+      <form class="panel" id="sale-form" novalidate>
+        <div class="grid-2">
+          <div class="field" data-field="sale_price">
+            <label for="s-price">Giá bán (USD)</label>
+            <input id="s-price" name="sale_price" class="data" type="number" min="0" step="0.01" inputmode="decimal" required>
+          </div>
+          <div class="field" data-field="channel_id">
+            <label for="s-channel">Kênh bán</label>
+            <select id="s-channel" name="channel_id" required></select>
+          </div>
+          <div class="field" data-field="fee">
+            <label for="s-fee">Phí sàn (USD)</label>
+            <input id="s-fee" name="fee" class="data" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+          </div>
+          <div class="field" data-field="shipping">
+            <label for="s-ship">Phí ship shop trả (USD)</label>
+            <input id="s-ship" name="shipping" class="data" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+          </div>
+          <div class="field" data-field="sold_at">
+            <label for="s-date">Ngày bán</label>
+            <input id="s-date" name="sold_at" class="data" type="date" required>
+          </div>
+        </div>
+
+        <div class="calc" aria-live="polite">
+          <div class="calc-row"><span>Giá bán</span><span id="c-price">—</span></div>
+          <div class="calc-row"><span>− Giá nhập</span><span id="c-cost">—</span></div>
+          <div class="calc-row"><span>− Phí sàn + ship</span><span id="c-fees">—</span></div>
+          <div class="calc-row total"><span>Lãi dự tính</span><span id="c-profit">—</span></div>
+        </div>
+
+        <p class="form-error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Ghi đơn bán</button>
+          <a class="btn" href="/">Huỷ</a>
+        </div>
+      </form>
+
+      <aside class="panel pair-card" aria-label="Đôi đang bán">
+        <span class="caption">Đôi đang bán</span>
+        <h2 id="p-name"></h2>
+        <div id="p-tag"></div>
+        <dl>
+          <dt>Mã</dt><dd id="p-id"></dd>
+          <dt>SKU</dt><dd id="p-sku"></dd>
+          <dt>Tình trạng</dt><dd id="p-condition"></dd>
+          <dt>Nhập ngày</dt><dd id="p-date"></dd>
+          <dt>Nguồn</dt><dd id="p-source"></dd>
+          <dt>Giá nhập</dt><dd id="p-cost"></dd>
+        </dl>
+        <span class="status" id="p-status"></span>
+      </aside>
+    </div>
+
+    <div class="panel done" id="done" role="status" hidden>
+      <h2 id="done-title"></h2>
+      <p id="done-text"></p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/">Về kho hàng</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -38,7 +38,7 @@ Run the dashboard queries (profit by month and brand, best sellers, stale stock,
 psql -d kicksledger -f db/queries.sql
 ```
 
-Start the API, then open http://127.0.0.1:8000/docs:
+Start the app, then open http://127.0.0.1:8000 (API docs at /docs):
 
 ```bash
 cp .env.example .env

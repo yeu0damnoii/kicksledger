@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kho hàng · KicksLedger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/inventory.css">
+  <script type="module" src="/js/inventory.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">KICKSLEDGER</span>
+    <nav class="tabs" aria-label="Trang">
+      <a href="/" aria-current="page">Kho hàng</a>
+      <a href="/sell.html">Ghi đơn bán</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Kho hàng</h1>
+        <p id="summary">Đang tải…</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="add-pair">Nhập đôi mới</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="segmented" id="status-filter" role="group" aria-label="Lọc theo trạng thái">
+        <button type="button" data-status="" aria-pressed="true">Tất cả<span data-count="all"></span></button>
+        <button type="button" data-status="in_stock" aria-pressed="false">Trong kho<span data-count="in_stock"></span></button>
+        <button type="button" data-status="listed" aria-pressed="false">Đang đăng<span data-count="listed"></span></button>
+        <button type="button" data-status="sold" aria-pressed="false">Đã bán<span data-count="sold"></span></button>
+        <button type="button" data-status="returned" aria-pressed="false">Trả lại<span data-count="returned"></span></button>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Tìm mẫu, hãng, SKU…" aria-label="Tìm mẫu, hãng hoặc SKU" maxlength="100">
+    </div>
+    <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mẫu</th>
+            <th>Size</th>
+            <th>Tình trạng</th>
+            <th class="num">Giá nhập</th>
+            <th class="num">Ngày nhập</th>
+            <th class="num">Tồn</th>
+            <th>Trạng thái</th>
+            <th><span class="visually-hidden">Thao tác</span></th>
+          </tr>
+        </thead>
+        <tbody id="pairs"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden></p>
+    </div>
+    <div class="more">
+      <button type="button" class="btn" id="load-more" hidden>Xem thêm</button>
+    </div>
+    <p class="caption sample-note">Dữ liệu mẫu, không phải sổ thật của shop.</p>
+  </main>
+
+  <!-- Add or edit one pair -->
+  <dialog id="pair-dialog" aria-labelledby="pair-dialog-title">
+    <form id="pair-form" method="dialog" novalidate>
+      <h2 id="pair-dialog-title">Nhập đôi mới</h2>
+      <div class="form-grid">
+        <div class="field span-2" data-field="model_id">
+          <label for="f-model">Mẫu giày</label>
+          <select id="f-model" name="model_id" required></select>
+        </div>
+        <div class="field" data-field="size">
+          <label for="f-size">Size US</label>
+          <input id="f-size" name="size" class="data" type="number" min="3" max="20" step="0.5" required>
+          <span class="hint" id="f-size-tag"></span>
+        </div>
+        <div class="field" data-field="condition">
+          <label for="f-condition">Tình trạng</label>
+          <select id="f-condition" name="condition" required>
+            <option value="new">Mới</option>
+            <option value="like_new">Như mới</option>
+            <option value="used">Đã dùng</option>
+          </select>
+        </div>
+        <div class="field" data-field="purchase_price">
+          <label for="f-price">Giá nhập (USD)</label>
+          <input id="f-price" name="purchase_price" class="data" type="number" min="0" step="0.01" inputmode="decimal" required>
+        </div>
+        <div class="field" data-field="purchased_at">
+          <label for="f-date">Ngày nhập</label>
+          <input id="f-date" name="purchased_at" class="data" type="date" required>
+        </div>
+        <div class="field" data-field="source">
+          <label for="f-source">Nguồn</label>
+          <input id="f-source" name="source" maxlength="100" list="sources">
+          <datalist id="sources">
+            <option value="retail drop"><option value="private seller"><option value="consignment">
+            <option value="online auction"><option value="trade-in">
+          </datalist>
+        </div>
+        <div class="field" data-field="status">
+          <label for="f-status">Trạng thái</label>
+          <select id="f-status" name="status">
+            <option value="in_stock">Trong kho</option>
+            <option value="listed">Đang đăng</option>
+            <option value="returned">Trả lại</option>
+          </select>
+          <span class="hint" id="f-status-hint"></span>
+        </div>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Huỷ</button>
+        <button type="submit" class="btn btn-primary" id="pair-submit">Lưu đôi giày</button>
+      </div>
+    </form>
+  </dialog>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+/* Inventory and sell pages. Requires tokens.css and app.css. */
+
+/* Classes below set display, which would beat the hidden attribute */
+[hidden] { display: none !important; }
+a.btn { text-decoration: none; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); margin-bottom: var(--space-4);
+}
+.toolbar .caption { margin: 0; }
+
+td.actions { width: 1%; }
+.row-actions { display: flex; justify-content: flex-end; gap: var(--space-2); min-width: max-content; }
+.row-actions .btn { min-height: 28px; padding: 0 var(--space-3); font-size: var(--text-sm); text-decoration: none; }
+td .brand-line { display: block; font-size: var(--text-xs); color: var(--ink-2); }
+tr.flash td { background: var(--court-wash); }
+
+.empty { margin: 0; padding: var(--space-6) var(--space-5); color: var(--ink-2); }
+.more { display: flex; justify-content: center; margin-top: var(--space-4); }
+
+/* ---- Dialogs: the only place with a shadow ---- */
+dialog {
+  width: min(640px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-5); border: var(--border-2); border-radius: var(--radius-0);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);
+}
+dialog::backdrop { background: rgb(22 24 27 / 0.45); }
+dialog h2 { margin-bottom: var(--space-4); }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+.form-grid .span-2 { grid-column: span 2; }
+.field .label-like { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.field input:disabled, .field select:disabled { background: var(--surface-sunk); color: var(--ink-2); }
+
+.form-error {
+  margin: var(--space-4) 0 0; padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--loss); color: var(--loss); font-size: var(--text-sm);
+}
+.dialog-actions {
+  display: flex; justify-content: flex-end; gap: var(--space-3);
+  margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--border-1);
+}
+
+
+
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .span-2 { grid-column: auto; }
+}
+
+/* ---- Search and notices ---- */
+.search {
+  min-height: var(--control-h); width: 260px; max-width: 100%; padding: 0 var(--space-3);
+  border: 1px solid var(--ink-3); border-radius: var(--radius-1);
+  background: var(--surface); font: var(--text-md) var(--font-ui); color: var(--ink);
+}
+.notice {
+  margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--status-sold); background: var(--surface); font-size: var(--text-sm);
+}
+.notice-error { border-left-color: var(--loss); color: var(--loss); }
+.sample-note { margin-top: var(--space-3); }
+
+/* ---- Sell page (layout from the design mockup) ---- */
+.sell { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-5); align-items: start; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.pick { max-width: 420px; }
+.pair-card { display: grid; gap: var(--space-3); }
+.pair-card h2 { margin: 0; }
+.pair-card dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--text-sm); }
+.pair-card dt { color: var(--ink-2); }
+.pair-card dd { margin: 0; font-family: var(--font-data); }
+.pair-card .status { justify-self: start; }
+.calc { border-top: var(--border-2); margin-top: var(--space-5); padding-top: var(--space-4); }
+.calc-row { display: flex; justify-content: space-between; font-family: var(--font-data); font-size: var(--text-sm); padding: 2px 0; }
+.calc-row.total { font-size: var(--text-lg); font-weight: var(--weight-bold); padding-top: var(--space-2); }
+.done { max-width: 560px; }
+.done p { color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .sell { grid-template-columns: minmax(0, 1fr); }
+  .sell aside { order: -1; }
+}
+@media (max-width: 480px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }

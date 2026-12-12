@@ -45,6 +45,7 @@ class Pair(BaseModel):
     brand: str
     model: str
     colorway: str | None
+    sku: str
     size: Decimal
     condition: str
     purchase_price: Decimal
@@ -74,3 +75,21 @@ class Sale(BaseModel):
     shipping: Decimal
     sold_at: date
     profit: Decimal
+
+
+class Model(BaseModel):
+    model_id: int
+    brand: str
+    name: str
+    colorway: str | None
+    sku: str
+
+
+class Channel(BaseModel):
+    channel_id: int
+    name: str
+
+
+class PairSummary(BaseModel):
+    counts: dict[Status, int]
+    stock_value: Decimal

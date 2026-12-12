@@ -1,22 +1,31 @@
 """Stock: list, read, add and edit pairs."""
 
+from decimal import Decimal
+
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg import sql
 
 from app.db import get_conn
-from app.schemas import Pair, PairCreate, PairUpdate, Status
+from app.schemas import Pair, PairCreate, PairSummary, PairUpdate, Status
 
 router = APIRouter(prefix="/pairs", tags=["pairs"])
 
 # Names joined in so the front end does not need three more requests
 PAIR_SELECT = """
-    SELECT p.pair_id, p.model_id, b.name AS brand, m.name AS model, m.colorway,
+    SELECT p.pair_id, p.model_id, b.name AS brand, m.name AS model, m.colorway, m.sku,
            p.size, p.condition, p.purchase_price, p.purchased_at, p.source, p.status
     FROM pairs p
     JOIN models m ON m.model_id = p.model_id
     JOIN brands b ON b.brand_id = m.brand_id
 """
+
+
+def contains_pattern(text: str) -> str:
+    """LIKE pattern for "contains text". Escapes the wildcards % and _ so a
+    user typing them searches for the characters themselves."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
 
 
 def fetch_pair(conn: psycopg.Connection, pair_id: int) -> dict:
@@ -29,6 +38,7 @@ def fetch_pair(conn: psycopg.Connection, pair_id: int) -> dict:
 @router.get("", response_model=list[Pair])
 def list_pairs(
     status: Status | None = None,
+    q: str | None = Query(default=None, max_length=100, description="Part of a model, brand or SKU"),
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
     conn: psycopg.Connection = Depends(get_conn),
@@ -39,11 +49,33 @@ def list_pairs(
         PAIR_SELECT
         + """
         WHERE (%(status)s::text IS NULL OR p.status = %(status)s)
+          AND (%(q)s::text IS NULL
+               OR concat_ws(' ', b.name, m.name, m.colorway, m.sku) ILIKE %(pattern)s)
         ORDER BY p.pair_id DESC
         LIMIT %(limit)s OFFSET %(offset)s
         """,
-        {"status": status, "limit": limit, "offset": offset},
+        {
+            "status": status,
+            "q": q,
+            "pattern": contains_pattern(q or ""),
+            "limit": limit,
+            "offset": offset,
+        },
     ).fetchall()
+
+
+@router.get("/summary", response_model=PairSummary)
+def pair_summary(conn: psycopg.Connection = Depends(get_conn)):
+    """Pairs per status, and the money tied up in pairs not sold yet."""
+    rows = conn.execute(
+        "SELECT status, count(*) AS n, sum(purchase_price) AS cost FROM pairs GROUP BY status"
+    ).fetchall()
+    counts = {status: 0 for status in ("in_stock", "listed", "sold", "returned")}
+    counts.update({row["status"]: row["n"] for row in rows})
+    stock_value = sum(
+        (row["cost"] for row in rows if row["status"] in ("in_stock", "listed")), Decimal("0")
+    )
+    return {"counts": counts, "stock_value": stock_value}
 
 
 @router.get("/{pair_id}", response_model=Pair)

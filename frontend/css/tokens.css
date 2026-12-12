@@ -1,0 +1,110 @@
+/* KicksLedger design tokens
+ * Single source of truth for color, type, spacing and shape.
+ * Every other stylesheet reads these variables; no raw hex values elsewhere.
+ *
+ * Fonts (Google Fonts, both include the Vietnamese subset):
+ * <link rel="preconnect" href="https://fonts.googleapis.com">
+ * <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ * <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+ */
+
+:root {
+  /* ---- Color: surfaces ---- */
+  --paper: #edeeea;          /* page background, concrete gray */
+  --surface: #fafaf7;        /* tables, forms, panels */
+  --surface-sunk: #e3e5e0;   /* table header, code blocks, input wells */
+  --rule: #c9ccc5;           /* hairline dividers (decorative only) */
+  --rule-strong: #16181b;    /* 2px structural rules, size tag border */
+
+  /* ---- Color: text ---- */
+  --ink: #16181b;            /* body text, 17:1 on surface */
+  --ink-2: #4a4f55;          /* secondary text, 7.9:1 on surface */
+  --ink-3: #646a70;          /* captions, placeholders, input borders, 5.2:1 */
+  --ink-inverse: #fafaf7;
+
+  /* ---- Color: the one accent (basketball leather) ----
+   * Used for: primary button, focus ring, active nav tab, the current-month bar.
+   * Never for decoration, large fills or backgrounds. */
+  --court: #c4461a;          /* white text on it: 4.96:1 */
+  --court-ink: #a63a12;      /* when the accent is text on paper: 5.6:1 */
+  --court-wash: #f6e3d8;     /* selected table row */
+
+  /* ---- Color: status (always shipped with a text label) ---- */
+  --status-in-stock: #4a4f55;
+  --status-listed: #2f5a86;
+  --status-sold: #2e6b45;
+  --status-returned: #8a5a00;
+  --gain: #2e6b45;
+  --loss: #b3261e;
+
+  /* ---- Color: charts ---- */
+  --chart-bar: #2b3a4a;      /* single-series bars (profit by month / brand) */
+  --chart-bar-loss: #b3261e; /* negative profit; also sits below the zero line */
+  --chart-highlight: #c4461a;/* one highlighted mark at most, e.g. current month */
+  --chart-grid: #d9dcd5;
+  --chart-axis: #646a70;
+  /* inventory age buckets: one hue, light to dark (older = darker) */
+  --age-0-30: #f0c7a6;
+  --age-31-60: #e0905c;
+  --age-61-90: #c4461a;
+  --age-90-plus: #7a280b;
+
+  /* ---- Typography ---- */
+  --font-ui: "Archivo", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --wdth-display: 125;       /* expanded, sporty headings */
+  --wdth-ui: 100;
+  --wdth-condensed: 75;      /* dense table headers */
+
+  /* type scale, ratio ~1.25, base 15px for a dense work tool */
+  --text-xs: 0.75rem;   /* 12px: captions, tag labels */
+  --text-sm: 0.8125rem; /* 13px: table cells, mono data */
+  --text-md: 0.9375rem; /* 15px: body, inputs */
+  --text-lg: 1.25rem;   /* 20px: section titles */
+  --text-xl: 1.75rem;   /* 28px: page titles */
+  --text-2xl: 2.5rem;   /* 40px: one hero number per page, max */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  --leading-tight: 1.1;
+  --leading-body: 1.5;
+  --tracking-caps: 0.06em;   /* only for small uppercase labels */
+
+  /* ---- Spacing: 4px base ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---- Shape ---- */
+  --radius-0: 0;             /* tables, panels, size tag */
+  --radius-1: 3px;           /* buttons, inputs, status labels */
+  --border-1: 1px solid var(--rule);
+  --border-2: 2px solid var(--rule-strong);
+  --shadow-pop: 0 6px 20px rgb(22 24 27 / 0.18); /* menus and dialogs only */
+
+  /* ---- Layout ---- */
+  --page-max: 1280px;
+  --sidebar: 0;              /* no sidebar: top tab bar */
+  --row-h: 40px;             /* table row height */
+  --control-h: 36px;         /* buttons and inputs */
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+
+  /* ---- Focus ---- */
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--court);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; }
+}
