@@ -10,17 +10,18 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from app.auth import current_user
 from app.db import make_pool
 from app.errors import register_error_handlers
-from app.routers import catalog, dashboard, pairs, sales
+from app.routers import auth, catalog, dashboard, pairs, sales
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 
-def create_app(database_url: str) -> FastAPI:
+def create_app(database_url: str, cookie_secure: bool = False) -> FastAPI:
     pool = make_pool(database_url)
 
     @asynccontextmanager
@@ -31,11 +32,16 @@ def create_app(database_url: str) -> FastAPI:
 
     app = FastAPI(title="KicksLedger API", lifespan=lifespan)
     app.state.pool = pool
+    app.state.cookie_secure = cookie_secure
     register_error_handlers(app)
-    app.include_router(pairs.router)
-    app.include_router(sales.router)
-    app.include_router(catalog.router)
-    app.include_router(dashboard.router)
+
+    app.include_router(auth.router)
+    # Every data route needs a logged-in user; without one they answer 401
+    logged_in = [Depends(current_user)]
+    app.include_router(pairs.router, dependencies=logged_in)
+    app.include_router(sales.router, dependencies=logged_in)
+    app.include_router(catalog.router, dependencies=logged_in)
+    app.include_router(dashboard.router, dependencies=logged_in)
 
     @app.get("/health", tags=["health"])
     def health():
@@ -49,4 +55,8 @@ def create_app(database_url: str) -> FastAPI:
 
 load_dotenv()
 # The API connects as app_rw, never as the database owner
-app = create_app(os.environ.get("DATABASE_URL", "dbname=kicksledger user=app_rw"))
+app = create_app(
+    os.environ.get("DATABASE_URL", "dbname=kicksledger user=app_rw"),
+    # Set COOKIE_SECURE=1 when the site is served over HTTPS
+    cookie_secure=os.environ.get("COOKIE_SECURE") == "1",
+)

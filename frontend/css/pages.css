@@ -1,4 +1,4 @@
-/* Inventory and sell pages. Requires tokens.css and app.css. */
+/* Shared page styles: inventory, sell, login. Requires tokens.css and app.css. */
 
 /* Classes below set display, which would beat the hidden attribute */
 [hidden] { display: none !important; }
@@ -91,3 +91,23 @@ dialog h2 { margin-bottom: var(--space-4); }
   .sell aside { order: -1; }
 }
 @media (max-width: 480px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Top bar: who is logged in ---- */
+.who form { margin: 0; }
+.who .linkish-inverse {
+  margin-left: var(--space-3); padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: var(--ink-inverse); text-decoration: underline;
+}
+
+/* ---- Login (layout from the design mockup) ---- */
+.login { min-height: 100vh; display: grid; place-items: center; padding: var(--space-5); }
+.login form {
+  width: min(380px, 100%); display: grid; gap: var(--space-4);
+  background: var(--surface); border-top: 6px solid var(--ink); padding: var(--space-6);
+}
+.login .brand-xl {
+  font-weight: var(--weight-black); font-variation-settings: "wdth" var(--wdth-display);
+  font-size: var(--text-xl); line-height: 1;
+}
+.login p { margin: 0; }
+.login .form-error { margin: 0; }

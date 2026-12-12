@@ -2,6 +2,7 @@
 // through /dashboard/*. Chart.js and chart-theme.js are loaded as classic scripts
 // before this module, so Chart, applyChartTheme, valueScale... are globals.
 
+import "./session.js";
 import { api } from "./api.js";
 import { money, shortDate, todayIso } from "./format.js";
 

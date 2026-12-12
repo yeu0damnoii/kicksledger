@@ -3,6 +3,7 @@
 // Every value from the API is written with textContent, never innerHTML,
 // so text such as a pair's source can never run as HTML.
 
+import "./session.js";
 import { api } from "./api.js";
 import { checkRequired, clearErrors, showErrors } from "./forms.js";
 import {

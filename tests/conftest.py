@@ -6,6 +6,7 @@ freely without touching the development data.
 """
 
 import os
+import secrets
 import subprocess
 from pathlib import Path
 
@@ -15,6 +16,9 @@ from psycopg.conninfo import make_conninfo
 
 ROOT = Path(__file__).resolve().parent.parent
 TEST_DB = os.environ.get("TEST_DB_NAME", "kicksledger_test")
+TEST_USER = "tester"
+# A fresh password every run, so no password is written in the repo
+TEST_PASSWORD = secrets.token_urlsafe(16)
 
 
 @pytest.fixture(scope="session")
@@ -26,7 +30,15 @@ def test_db():
         check=True,
         capture_output=True,
     )
-    return make_conninfo(dbname=TEST_DB)
+    from app.auth import hash_password
+
+    conninfo = make_conninfo(dbname=TEST_DB)
+    with psycopg.connect(conninfo) as conn:
+        conn.execute(
+            "INSERT INTO users (username, password_hash) VALUES (%s, %s)",
+            (TEST_USER, hash_password(TEST_PASSWORD)),
+        )
+    return conninfo
 
 
 @pytest.fixture
@@ -68,8 +80,8 @@ def new_pair(admin):
 
 
 @pytest.fixture
-def client(test_db):
-    """HTTP client for the API, connected to the test database as app_rw."""
+def anon_client(test_db):
+    """HTTP client for the API (as app_rw on the test database), not logged in."""
     from fastapi.testclient import TestClient
 
     from app.main import create_app
@@ -77,3 +89,19 @@ def client(test_db):
     app = create_app(make_conninfo(test_db, user="app_rw"))
     with TestClient(app) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def client(anon_client):
+    """HTTP client that is logged in as the test user."""
+    response = anon_client.post(
+        "/auth/login", json={"username": TEST_USER, "password": TEST_PASSWORD}
+    )
+    assert response.status_code == 200, response.text
+    return anon_client
+
+
+@pytest.fixture
+def credentials(test_db):
+    """Username and password of the test user (the password changes every run)."""
+    return {"username": TEST_USER, "password": TEST_PASSWORD}

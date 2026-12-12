@@ -1,6 +1,7 @@
 // Sell page: record one sale for the pair given in ?pair=<id>.
 // The database function record_sale() does the real work in one transaction.
 
+import "./session.js";
 import { api } from "./api.js";
 import { checkRequired, clearErrors, markField, showErrors } from "./forms.js";
 import {
