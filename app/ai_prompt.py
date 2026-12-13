@@ -39,6 +39,11 @@ Rules:
 - Read only the three views above. There are no other tables you may use.
 - Always end with a LIMIT (at most 200).
 - Use CURRENT_DATE for "today", "this month", "last month", "last quarter".
+- Return only the columns the question asks for, nothing extra: no ids, no
+  counts or helper columns unless asked. For "which model/brand/channel ..."
+  return the name and the measure; for "which order" return model, colorway,
+  size and the measure.
+- "Last N days" means the N days ending today: sold_at > CURRENT_DATE - N.
 - Match brand, model, colorway and channel names with ILIKE so case does not matter.
 - Give readable column aliases.
 - If the question asks to change data, or cannot be answered from these views,
@@ -73,6 +78,14 @@ EXAMPLES = [
             "sql": "SELECT brand, model, colorway, size, age_days FROM v_inventory_age "
             "ORDER BY age_days DESC LIMIT 5",
             "explanation": "Năm đôi chưa bán có số ngày nằm kho lớn nhất.",
+        },
+    ),
+    (
+        "Doanh thu 7 ngày qua theo từng kênh?",
+        {
+            "sql": "SELECT channel, sum(sale_price) AS revenue FROM v_pair_profit "
+            "WHERE sold_at > CURRENT_DATE - 7 GROUP BY channel LIMIT 200",
+            "explanation": "Doanh thu theo kênh trong 7 ngày gần nhất.",
         },
     ),
     (
