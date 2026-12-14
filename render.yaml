@@ -1,0 +1,21 @@
+# Render blueprint: one free web service that serves the API and the pages.
+# Secrets are never written here: Render asks for them (sync: false).
+services:
+  - type: web
+    name: kicksledger
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14"
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATABASE_URL      # Neon connection string for the app_rw role
+        sync: false
+      - key: AI_DATABASE_URL   # Neon connection string for the ai_reader role
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
