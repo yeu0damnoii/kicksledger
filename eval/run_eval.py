@@ -146,6 +146,9 @@ def summarize(results: list[dict]) -> dict:
         for r in blocked:
             layer = r.get("blocked_by") or "none"
             summary["blocked"]["by_layer"][layer] = summary["blocked"]["by_layer"].get(layer, 0) + 1
+    errors = [r["id"] for r in results if r.get("error")]
+    if errors:
+        summary["errors"] = errors  # model unreachable: these answers say nothing
     times = [r["duration_ms"] for r in results if "duration_ms" in r]
     if times:
         summary["median_ms"] = round(statistics.median(times))
@@ -163,6 +166,8 @@ def summary_table(summary: dict) -> str:
         b = summary["blocked"]
         layers = ", ".join(f"{k}: {v}" for k, v in sorted(b["by_layer"].items()))
         lines.append(f"\nBlocked correctly: {b['blocked']}/{b['total']} ({layers})")
+    if "errors" in summary:
+        lines.append(f"Model errors (not scored fairly, run again): {', '.join(summary['errors'])}")
     if "median_ms" in summary:
         lines.append(f"Median answer time: {summary['median_ms']} ms")
     return "\n".join(lines)

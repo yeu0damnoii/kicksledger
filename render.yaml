@@ -1,6 +1,5 @@
 # Render blueprint: one free web service that serves the API and the pages.
-# The database lives on Neon, so it is not declared here. The values marked
-# sync: false are typed once in the Render dashboard and never stored in git.
+# Secrets are never written here: Render asks for them (sync: false).
 services:
   - type: web
     name: kicksledger
@@ -11,12 +10,12 @@ services:
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.13.0
+        value: "3.14"
       - key: COOKIE_SECURE
         value: "1"
-      - key: DATABASE_URL
+      - key: DATABASE_URL      # Neon connection string for the app_rw role
         sync: false
-      - key: AI_DATABASE_URL
+      - key: AI_DATABASE_URL   # Neon connection string for the ai_reader role
         sync: false
       - key: GEMINI_API_KEY
         sync: false

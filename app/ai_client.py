@@ -104,15 +104,16 @@ class GeminiClient:
                 "responseJsonSchema": DRAFT_SCHEMA,
             },
         }
-        # Google answers 503 now and then when a model is busy: wait and retry twice
-        for attempt in range(3):
+        # 503 = model busy, 429 = free-tier requests-per-minute used up:
+        # wait a little longer each time and try again, up to 4 tries
+        for attempt in range(4):
             try:
                 response = self._http.post(self.URL.format(model=self.model), json=body)
             except httpx.HTTPError as error:
                 raise AIUnavailable(f"network error: {type(error).__name__}") from error
-            if response.status_code != 503 or attempt == 2:
+            if response.status_code not in (429, 503) or attempt == 3:
                 break
-            time.sleep(2 * (attempt + 1))
+            time.sleep(5 * (attempt + 1))
         if response.status_code != 200:
             # 429 = free-tier quota used up, 5xx = Google side; neither is our bug
             raise AIUnavailable(f"Gemini answered HTTP {response.status_code}")
