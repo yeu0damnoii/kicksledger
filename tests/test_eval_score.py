@@ -40,3 +40,7 @@ def test_lenient_keeps_rows_together():
 def test_lenient_needs_same_row_count():
     assert not lenient_match([(1,)], [[1], [2]])
     assert lenient_match([], [])
+
+
+def test_month_text_equals_month_date():
+    assert strict_match([(date(2026, 11, 1), 5)], [["2026-11", 5]])

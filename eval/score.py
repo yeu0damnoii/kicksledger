@@ -12,6 +12,7 @@ Numbers are rounded before comparing: whole numbers for values of 100 or more
 (money, where ROUND(x) and x should count as the same), 2 decimals below that.
 """
 
+import re
 from collections import Counter
 from datetime import date, datetime
 from decimal import Decimal
@@ -25,7 +26,9 @@ def normalize(value):
         return round(number) if abs(number) >= 100 else round(number, 2)
     if isinstance(value, (date, datetime)):
         return value.isoformat()[:10]
-    return str(value).strip().lower()
+    text = str(value).strip().lower()
+    # A month written as "2026-11" is the same month as the date 2026-11-01
+    return f"{text}-01" if re.fullmatch(r"\d{4}-\d{2}", text) else text
 
 
 def _rows(rows):
