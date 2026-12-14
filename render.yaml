@@ -1,0 +1,22 @@
+# Render blueprint: one free web service that serves the API and the pages.
+# The database lives on Neon, so it is not declared here. The values marked
+# sync: false are typed once in the Render dashboard and never stored in git.
+services:
+  - type: web
+    name: kicksledger
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: AI_DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
